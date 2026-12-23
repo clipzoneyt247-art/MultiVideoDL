@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiVideoDL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131d;color:white;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;align-items:center;gap:12px;margin:15px 0 55px}
+.logo{background:#2563eb;padding:12px;border-radius:13px;font-size:25px}
+h2{margin:0}
+main{max-width:500px;margin:auto}
+h1{text-align:center;font-size:30px}
+.sub{text-align:center;color:#9ca3af}
+.panel{background:#1c2231;padding:22px;border-radius:18px;margin-top:30px}
+input{width:100%;padding:17px;background:#10131d;border:1px solid #475569;border-radius:12px;color:white;font-size:15px}
+button{padding:15px;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:bold;font-size:16px;cursor:pointer}
+.actions{display:flex;gap:10px;margin-top:12px}
+.actions button{flex:1}
+.platforms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
+.platform{background:#252c3c;padding:17px;border-radius:12px;text-align:center}
+#status{margin-top:20px;color:#fbbf24;text-align:center;line-height:1.5}
+footer{text-align:center;color:#64748b;margin-top:45px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⬇</div>
+<h2>MultiVideoDL</h2>
+</header>
+<main>
+<h1>Video Downloader</h1>
+<p class="sub">Your video links, all in one place.</p>
+<div class="panel">
+<input id="url" type="url" placeholder="Paste video URL here">
+<div class="actions">
+<button onclick="pasteLink()">📋 Paste</button>
+<button onclick="checkLink()">Get Formats</button>
+</div>
+<div id="status"></div>
+</div>
+<div class="platforms">
+<div class="platform">📸 Instagram</div>
+<div class="platform">📌 Pinterest</div>
+<div class="platform">▶️ YouTube</div>
+<div class="platform">📘 Facebook</div>
+<div class="platform">👻 Snapchat</div>
+</div>
+<footer>MultiVideoDL · Use videos you own or have permission to download.</footer>
+</main>
+<script>
+async function pasteLink(){
+try{
+document.getElementById('url').value=await navigator.clipboard.readText();
+}catch(e){
+document.getElementById('status').textContent='Please paste your link in the box.';
+}
+}
+function checkLink(){
+const url=document.getElementById('url').value.trim();
+const status=document.getElementById('status');
+if(!url){status.textContent='Please enter a video URL first.';return;}
+try{
+const parsed=new URL(url);
+if(!['http:','https:'].includes(parsed.protocol))throw Error();
+status.textContent='Link received. Download service is not connected yet.';
+}catch(e){
+status.textContent='Please enter a valid URL.';
+}
+}
+</script>
+</body>
+</html>
