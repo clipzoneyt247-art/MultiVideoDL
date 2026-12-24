@@ -50,7 +50,8 @@ footer{text-align:center;color:#64748b;margin-top:45px;font-size:12px}
 <footer>MultiVideoDL · Use videos you own or have permission to download.</footer>
 </main>
 <script>
-  async function pasteLink() {
+  
+async function pasteLink() {
   try {
     document.getElementById("url").value =
       await navigator.clipboard.readText();
@@ -70,23 +71,28 @@ async function checkLink() {
   }
 
   try {
-    new URL(url);
-
-    status.textContent = "Connecting to MultiVideoDL server...";
+    status.textContent = "Checking video link...";
 
     const response = await fetch(
-      "https://multivideodl.onrender.com/"
+      "https://multivideodl.onrender.com/check",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ url: url })
+      }
     );
-
-    if (!response.ok) throw new Error("Server error");
 
     const data = await response.json();
 
     status.textContent = data.message;
   } catch (error) {
-    status.textContent = "Connection failed. Please try again.";
+    status.textContent =
+      "Connection failed. Please try again.";
   }
 }
+
 </script>
 </body>
 </html>
