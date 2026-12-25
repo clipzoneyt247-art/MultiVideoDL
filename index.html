@@ -69,6 +69,8 @@ MultiVideoDL · Use videos you own or have permission to download.
 </main>
 
 <script>
+
+<script>
 async function pasteLink() {
   try {
     document.getElementById("url").value =
@@ -89,6 +91,10 @@ async function checkLink() {
   preview.removeAttribute("src");
   preview.load();
   preview.style.display = "none";
+
+  let oldFrame = document.getElementById("youtubePreview");
+  if (oldFrame) oldFrame.remove();
+
   download.style.display = "none";
 
   const url = input.value.trim();
@@ -128,29 +134,62 @@ async function checkLink() {
       throw new Error(data.message || "Server error");
     }
 
-    const isDirectMP4 =
-      /\.mp4$/i.test(parsedUrl.pathname);
+    const host = parsedUrl.hostname.toLowerCase();
+    let videoId = null;
 
-    if (isDirectMP4) {
+    if (host === "youtu.be" || host.endsWith(".youtu.be")) {
+      videoId = parsedUrl.pathname.split("/").filter(Boolean)[0];
+    } else if (
+      host === "youtube.com" ||
+      host.endsWith(".youtube.com")
+    ) {
+      if (parsedUrl.pathname === "/watch") {
+        videoId = parsedUrl.searchParams.get("v");
+      } else {
+        const parts = parsedUrl.pathname.split("/").filter(Boolean);
+        if (["shorts", "embed", "live"].includes(parts[0])) {
+          videoId = parts[1];
+        }
+      }
+    }
+
+    if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      const frame = document.createElement("iframe");
+      frame.id = "youtubePreview";
+      frame.src =
+        "https://www.youtube-nocookie.com/embed/" +
+        encodeURIComponent(videoId);
+      frame.style.cssText =
+        "display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:18px";
+      frame.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen = true;
+      preview.after(frame);
+
+      status.textContent = "YouTube video preview:";
+      return;
+    }
+
+    if (/\.mp4$/i.test(parsedUrl.pathname)) {
       preview.src = parsedUrl.href;
       preview.style.display = "block";
-
       download.href = parsedUrl.href;
       download.style.display = "block";
-
-      status.textContent =
-        "Direct MP4 detected. Your video preview is below.";
-    } else {
-      status.textContent =
-        data.message +
-        " An in-page preview is not available for this link yet.";
+      status.textContent = "Direct MP4 video preview:";
+      return;
     }
+
+    status.textContent =
+      data.message +
+      " Official in-page preview is not available for this link yet.";
 
   } catch (error) {
     status.textContent =
       error.message || "Connection failed. Please try again.";
   }
 }
+</script>
+
 </script>
 
 </body>
