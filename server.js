@@ -24,19 +24,41 @@ app.post("/check", (req, res) => {
   try {
     const videoUrl = new URL(url);
 
-    if (videoUrl.protocol !== "https:" && videoUrl.protocol !== "http:") {
-      throw new Error("Invalid protocol");
+    if (!["http:", "https:"].includes(videoUrl.protocol)) {
+      throw new Error("Invalid URL");
+    }
+
+    const host = videoUrl.hostname.toLowerCase();
+    let platform = "Unknown website";
+
+    if (host === "instagram.com" || host.endsWith(".instagram.com")) {
+      platform = "Instagram";
+    } else if (host === "pinterest.com" || host.endsWith(".pinterest.com") || host === "pin.it") {
+      platform = "Pinterest";
+    } else if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") {
+      platform = "YouTube";
+    } else if (host === "facebook.com" || host.endsWith(".facebook.com") || host === "fb.watch") {
+      platform = "Facebook";
+    } else if (host === "snapchat.com" || host.endsWith(".snapchat.com")) {
+      platform = "Snapchat";
     }
 
     const isDirectVideo = videoUrl.pathname.toLowerCase().endsWith(".mp4");
 
     res.json({
+      success: true,
+      platform,
+      directMP4: isDirectVideo,
       message: isDirectVideo
         ? "Direct MP4 link detected."
-        : "This is not a direct MP4 link. Platform integration is not available yet."
+        : platform === "Unknown website"
+          ? "Website link detected, but platform is not supported."
+          : platform + " link detected. Video preview and download integration is not available yet."
     });
+
   } catch (error) {
     res.status(400).json({
+      success: false,
       message: "Invalid URL."
     });
   }
