@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,6 +19,7 @@ input{width:100%;padding:17px;background:#10131d;border:1px solid #475569;border
 button{padding:15px;border:0;border-radius:12px;background:#2563eb;color:white;font-weight:bold;font-size:16px;cursor:pointer}
 .actions{display:flex;gap:10px;margin-top:12px}
 .actions button{flex:1}
+#openVideo{display:none;width:100%;margin-top:12px;background:#16a34a}
 .platforms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:25px}
 .platform{background:#252c3c;padding:17px;border-radius:12px;text-align:center}
 #status{margin-top:20px;color:#fbbf24;text-align:center;line-height:1.5}
@@ -25,21 +27,30 @@ footer{text-align:center;color:#64748b;margin-top:45px;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">⬇</div>
 <h2>MultiVideoDL</h2>
 </header>
+
 <main>
 <h1>Video Downloader</h1>
 <p class="sub">Your video links, all in one place.</p>
+
 <div class="panel">
 <input id="url" type="url" placeholder="Paste video URL here">
+
 <div class="actions">
 <button onclick="pasteLink()">📋 Paste</button>
 <button onclick="checkLink()">Get Formats</button>
 </div>
+
 <div id="status"></div>
+<button id="openVideo" onclick="openOriginalVideo()">
+Open Original Video ↗
+</button>
 </div>
+
 <div class="platforms">
 <div class="platform">📸 Instagram</div>
 <div class="platform">📌 Pinterest</div>
@@ -47,10 +58,15 @@ footer{text-align:center;color:#64748b;margin-top:45px;font-size:12px}
 <div class="platform">📘 Facebook</div>
 <div class="platform">👻 Snapchat</div>
 </div>
-<footer>MultiVideoDL · Use videos you own or have permission to download.</footer>
+
+<footer>
+MultiVideoDL · Use videos you own or have permission to download.
+</footer>
 </main>
+
 <script>
-  
+let originalVideoUrl = "";
+
 async function pasteLink() {
   try {
     document.getElementById("url").value =
@@ -64,6 +80,10 @@ async function pasteLink() {
 async function checkLink() {
   const url = document.getElementById("url").value.trim();
   const status = document.getElementById("status");
+  const openButton = document.getElementById("openVideo");
+
+  openButton.style.display = "none";
+  originalVideoUrl = "";
 
   if (!url) {
     status.textContent = "Please enter a video URL.";
@@ -71,6 +91,12 @@ async function checkLink() {
   }
 
   try {
+    const parsedUrl = new URL(url);
+
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      throw new Error("Invalid URL");
+    }
+
     status.textContent = "Checking video link...";
 
     const response = await fetch(
@@ -80,19 +106,33 @@ async function checkLink() {
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ url: url })
+        body: JSON.stringify({ url: parsedUrl.href })
       }
     );
 
     const data = await response.json();
 
+    if (!response.ok) {
+      throw new Error(data.message || "Server error");
+    }
+
     status.textContent = data.message;
+
+    originalVideoUrl = parsedUrl.href;
+    openButton.style.display = "block";
+
   } catch (error) {
     status.textContent =
-      "Connection failed. Please try again.";
+      error.message || "Connection failed. Please try again.";
   }
 }
 
+function openOriginalVideo() {
+  if (originalVideoUrl) {
+    window.open(originalVideoUrl, "_blank", "noopener,noreferrer");
+  }
+}
 </script>
+
 </body>
 </html>
